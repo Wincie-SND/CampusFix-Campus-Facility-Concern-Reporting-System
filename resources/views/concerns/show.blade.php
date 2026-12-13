@@ -4,7 +4,7 @@
 
 @section('content')
 <main>
-    <a href="{{ auth()->user()->canReviewConcerns() ? route('admin.concerns.index') : route('dashboard') }}" class="cf-back-link"><span aria-hidden="true">←</span> {{ auth()->user()->canReviewConcerns() ? 'Back to all reports' : 'Back to my reports' }}</a>
+    <a href="{{ auth()->user()->canReviewConcerns() ? route('admin.concerns.index', ['selected' => $concern->id]) : route('dashboard') }}" class="cf-back-link"><span aria-hidden="true">←</span> {{ auth()->user()->canReviewConcerns() ? 'Back to all reports' : 'Back to my reports' }}</a>
     <header class="cf-page-heading">
         <div>
             <p class="cf-eyebrow">Facility report</p>

@@ -47,11 +47,11 @@
                         <thead><tr><th>Concern</th><th>Building / location</th><th>Status</th></tr></thead>
                         <tbody>
                             @foreach($concerns as $concern)
-                                @php $rowUrl = route('admin.concerns.index', array_merge(request()->query(), ['selected' => $concern->id])); @endphp
+                                @php $rowUrl = route('concerns.show', $concern); @endphp
                                 <tr @class(['cf-queue-row', 'is-selected' => $selectedConcern?->id === $concern->id])>
                                     <td><a href="{{ $rowUrl }}"><div class="cf-row-title">{{ $concern->title ?: $concern->category }}</div><div class="cf-row-subtitle">{{ $concern->reference_code }} · {{ $concern->user->name }}</div></a></td>
                                     <td><a href="{{ $rowUrl }}"><div class="cf-row-title">{{ $concern->building ?: 'Campus' }}</div><div class="cf-row-subtitle">{{ $concern->location }}</div></a></td>
-                                    <td>@include('partials.status-badge', ['concern' => $concern])</td>
+                                    <td><a href="{{ $rowUrl }}">@include('partials.status-badge', ['concern' => $concern])</a></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -79,6 +79,7 @@
                         <p class="cf-detail-value">{{ $selectedConcern->building ?: 'Campus' }} · {{ $selectedConcern->location }}</p>
                         <p class="cf-detail-label" style="margin-top: 11px">Description</p>
                         <p class="cf-detail-value cf-detail-desc">{{ Str::limit($selectedConcern->description, 240) }}</p>
+                        <a href="{{ route('concerns.show', $selectedConcern) }}" class="cf-button cf-button-outline cf-detail-open">View full report</a>
                     </section>
                     <section class="cf-detail-section">
                         <p class="cf-detail-label">Update status</p>

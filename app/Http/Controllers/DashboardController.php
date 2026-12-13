@@ -3,19 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\FacilityConcern;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): View|RedirectResponse
+    public function index(Request $request): View
     {
         $user = $request->user();
-
-        if ($user->isStaff()) {
-            return redirect()->route('admin.concerns.index');
-        }
 
         $base = FacilityConcern::where('user_id', $user->id);
         $counts = [

@@ -34,7 +34,9 @@ return [
 
     'lifetime' => (int) env('SESSION_LIFETIME', 120),
 
-    'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
+    // Keep the normal auth session in a browser-session cookie. The Auth
+    // remember-me cookie remains persistent only when the user requests it.
+    'expire_on_close' => true,
 
     /*
     |--------------------------------------------------------------------------

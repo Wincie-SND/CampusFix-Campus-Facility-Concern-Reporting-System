@@ -42,7 +42,7 @@
     <section id="my-reports" class="cf-panel cf-recent-panel">
         <div class="cf-section-head">
             <div><h2 class="cf-section-title">My recent reports</h2><p class="cf-section-copy">Follow your submitted concerns and their latest updates.</p></div>
-            <a href="{{ route('concerns.create') }}" class="cf-text-link">+ New report</a>
+            <div class="cf-section-actions"><a href="{{ route('my-reports') }}" class="cf-text-link">View all</a><a href="{{ route('concerns.create') }}" class="cf-text-link">+ New report</a></div>
         </div>
 
         @if($concerns->isEmpty())

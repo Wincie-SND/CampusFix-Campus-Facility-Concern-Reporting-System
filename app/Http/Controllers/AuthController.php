@@ -25,14 +25,17 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
+        $remember = $request->boolean('remember');
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials, $remember)) {
             return back()->withErrors([
                 'email' => 'Those sign-in details did not match an account.',
-            ])->onlyInput('email');
+            ])->onlyInput('email', 'remember');
         }
 
         $request->session()->regenerate();
+        $request->session()->put('keep_signed_in', $remember);
+        $request->session()->flash('tab_session_fresh', true);
 
         return redirect()->intended(route('dashboard'));
     }
@@ -64,6 +67,8 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->put('keep_signed_in', false);
+        $request->session()->flash('tab_session_fresh', true);
 
         return redirect()->route('dashboard');
     }

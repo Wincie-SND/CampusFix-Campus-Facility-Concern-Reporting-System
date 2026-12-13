@@ -7,7 +7,7 @@
     <a href="{{ route('dashboard') }}" class="cf-back-link"><span aria-hidden="true">←</span> Back to overview</a>
     <header class="cf-page-heading">
         <div>
-            <p class="cf-eyebrow">Student workspace</p>
+            <p class="cf-eyebrow">Reporting workspace</p>
             <h1 class="cf-page-title">Report a concern</h1>
             <p class="cf-page-subtitle">Something on campus needs attention? Tell us about it below.</p>
         </div>

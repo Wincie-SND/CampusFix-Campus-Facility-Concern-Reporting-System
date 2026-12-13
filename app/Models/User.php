@@ -43,7 +43,7 @@ class User extends Authenticatable
 
     public function canSubmitConcerns(): bool
     {
-        return in_array($this->role, ['student', 'guest', 'faculty'], true);
+        return in_array($this->role, ['student', 'guest', 'faculty', 'staff', 'admin'], true);
     }
 
     public function isStaff(): bool

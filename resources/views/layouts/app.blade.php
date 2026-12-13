@@ -4,24 +4,39 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>@yield('title', 'CampusFix') · CampusFix</title>
     <link rel="stylesheet" href="{{ asset('css/campusfix.css') }}">
     <link rel="stylesheet" href="{{ asset('css/campusfix-ui.css') }}">
+    @php
+        $authenticatedUser = auth()->user();
+        $keepSignedIn = session()->has('keep_signed_in')
+            ? (bool) session('keep_signed_in')
+            : auth()->guard()->viaRemember();
+        $guardTabSession = $authenticatedUser !== null && ! $keepSignedIn;
+    @endphp
+    @if($guardTabSession)
+        <style>html.cf-tab-session-pending body { visibility: hidden; }</style>
+        <script>document.documentElement.classList.add('cf-tab-session-pending');</script>
+        <script src="{{ asset('js/tab-session.js') }}" defer></script>
+    @endif
     <style>
         :root { color-scheme: light; }
         body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     </style>
     @stack('head')
 </head>
-<body class="min-h-screen antialiased">
-    @auth
+<body class="min-h-screen antialiased" @if($guardTabSession) data-cf-tab-session data-cf-tab-scope="{{ hash_hmac('sha256', session()->getId(), (string) config('app.key')) }}" data-cf-tab-fresh="{{ session()->get('tab_session_fresh') ? '1' : '0' }}" data-cf-tab-logout="{{ route('logout') }}" @endif>
+    @hasSection('standalone')
+        @yield('standalone')
+    @elseif(auth()->check())
         <div class="cf-app-shell">
             <aside class="cf-sidebar">
                 <a href="{{ route('home') }}" class="cf-brand" aria-label="CampusFix home">
                     <span class="cf-brand-mark" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20V8.5L12 4l8.5 4.5V20M7.5 20v-6h9v6M8 9.5h.01M16 9.5h.01" /></svg>
                     </span>
-                    <span><span class="cf-brand-name">CampusFix</span><span class="cf-brand-tagline">Campus care, connected</span></span>
+                    <span class="cf-brand-copy"><span class="cf-brand-name">CampusFix</span><span class="cf-brand-tagline">Campus care, connected</span></span>
                 </a>
 
                 <div class="cf-sidebar-body">
@@ -37,7 +52,7 @@
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                                     Report a concern
                                 </a>
-                                <a href="{{ route('dashboard') }}#my-reports" class="cf-nav-link">
+                                <a href="{{ route('my-reports') }}" @class(['cf-nav-link', 'is-active' => request()->routeIs('my-reports')]) @if(request()->routeIs('my-reports')) aria-current="page" @endif>
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5h7l4 4V20H7a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2Z"/><path d="M14 5v4h4M8.5 13h7M8.5 16h5"/></svg>
                                     My reports
                                 </a>
@@ -100,7 +115,7 @@
         <header class="cf-public-header">
             <a href="{{ route('home') }}" class="cf-brand" aria-label="CampusFix home">
                 <span class="cf-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20V8.5L12 4l8.5 4.5V20M7.5 20v-6h9v6M8 9.5h.01M16 9.5h.01" /></svg></span>
-                <span><span class="cf-brand-name">CampusFix</span><span class="cf-brand-tagline">Campus care, connected</span></span>
+                <span class="cf-brand-copy"><span class="cf-brand-name">CampusFix</span><span class="cf-brand-tagline">Campus care, connected</span></span>
             </a>
             <nav class="cf-public-nav" aria-label="Main navigation">
                 <a href="{{ route('login') }}" class="cf-public-link">Sign in</a>
@@ -112,7 +127,7 @@
         @endif
         @yield('content')
         <footer class="cf-public-footer">CampusFix · A clearer way to care for campus spaces.</footer>
-    @endauth
+    @endif
     @stack('scripts')
 </body>
 </html>

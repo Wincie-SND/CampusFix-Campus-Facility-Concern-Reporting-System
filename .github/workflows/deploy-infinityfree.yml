@@ -59,6 +59,7 @@ jobs:
           server-dir: ${{ env.FTP_SERVER_DIR_NORMALIZED }}
           local-dir: ./
           dangerous-clean-slate: false
+          # Skip zero-byte files; FTP-Deploy-Action can fail on FTPS data sockets for empty uploads.
           exclude: |
             **/.git
             **/.git/**
@@ -71,3 +72,7 @@ jobs:
             **/tests/**
             database/campusfix-laragon.sql
             database/campusfix-infinityfree.sql
+            public/favicon.ico
+            vendor/hamcrest/hamcrest-php/generator/parts/functions_footer.txt
+            vendor/hamcrest/hamcrest-php/generator/parts/functions_imports.txt
+            vendor/phpunit/php-code-coverage/src/Report/Html/Renderer/Template/css/custom.css

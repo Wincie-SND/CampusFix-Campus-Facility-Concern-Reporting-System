@@ -31,8 +31,9 @@ jobs:
 
       - name: Install production dependencies
         run: |
+          php -r '$path = "composer.json"; $manifest = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR); $manifest["config"]["optimize-autoloader"] = false; file_put_contents($path, json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL);'
           composer install --no-dev --no-interaction --prefer-dist --no-progress
-          composer dump-autoload --no-dev --no-scripts --optimize=false
+          git restore -- composer.json
 
       - name: Deploy over FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0

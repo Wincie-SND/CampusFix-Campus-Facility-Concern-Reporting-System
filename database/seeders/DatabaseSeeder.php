@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'CampusFix Administrator',
                 'password' => env('CAMPUSFIX_ADMIN_PASSWORD', 'CampusFix123!'),
                 'role' => 'staff',
+                'email_verified_at' => now(),
             ],
         );
 
@@ -36,6 +37,7 @@ class DatabaseSeeder extends Seeder
                     'name' => $account['name'],
                     'password' => $account['password'] ?? 'StudentFix123!',
                     'role' => $role,
+                    'email_verified_at' => now(),
                 ],
             );
         }

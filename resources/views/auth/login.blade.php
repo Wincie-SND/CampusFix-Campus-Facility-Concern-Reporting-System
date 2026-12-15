@@ -35,7 +35,10 @@
                     <input class="cf-control" id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
                     @error('password')<p class="cf-help">{{ $message }}</p>@enderror
                 </div>
-                <label class="cf-auth-check"><input type="checkbox" name="remember" value="1" @checked(old('remember'))> Keep me signed in</label>
+                <div class="cf-login-auth-options">
+                    <label class="cf-auth-check"><input type="checkbox" name="remember" value="1" @checked(old('remember'))> Keep me signed in</label>
+                    <a href="{{ route('password.request') }}">Forgot password?</a>
+                </div>
                 <button class="cf-button cf-button-primary" type="submit">Sign in</button>
             </form>
             <p class="cf-auth-switch">New to CampusFix? <a href="{{ route('register') }}">Create a student or guest account</a></p>

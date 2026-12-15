@@ -53,7 +53,7 @@
                     <input class="cf-control" id="password_confirmation" name="password_confirmation" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter password">
                 </div>
             </div>
-            <p class="cf-help">Faculty and staff accounts are provisioned by the university because they can review reports.</p>
+            <p class="cf-help">We’ll send a verification link to your email. Faculty and staff accounts are provisioned by the university.</p>
             <button class="cf-button cf-button-primary" type="submit">Create account</button>
         </form>
         <p class="cf-auth-switch">Already have an account? <a href="{{ route('login') }}">Sign in</a></p>

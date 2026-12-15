@@ -45,10 +45,33 @@ The `campusfix` MySQL database has also been created in the local Laragon MySQL 
 
 If you create a fresh MySQL schema instead of using the prepared one, set `DB_CONNECTION=mysql` and `DB_DATABASE=campusfix` in `.env`, then run `php artisan migrate --seed` once.
 
+## Gmail API email setup
+
+CampusFix sends account email through the same Gmail API mail transport as MovieREV.
+
+1. In Google Cloud, create a project, enable the Gmail API, and configure the OAuth consent screen.
+2. Create a Web application OAuth client and add `https://developers.google.com/oauthplayground` as an authorized redirect URI if using OAuth Playground.
+3. In [Google OAuth 2.0 Playground](https://developers.google.com/oauthplayground), choose **Use your own OAuth credentials**, enter the OAuth client values, request `https://www.googleapis.com/auth/gmail.send`, and authorize the account that will send CampusFix mail.
+4. Exchange the authorization code for tokens and copy the refresh token into `.env` with the client ID and secret:
+
+```dotenv
+MAIL_MAILER=gmail-api
+MAIL_FROM_ADDRESS=your-authorized-gmail-address
+MAIL_FROM_NAME=CampusFix
+GMAIL_API_CLIENT_ID=your-client-id
+GMAIL_API_CLIENT_SECRET=your-client-secret
+GMAIL_API_REFRESH_TOKEN=your-refresh-token
+```
+
+`MAIL_FROM_ADDRESS` must be the authorized Gmail account or one of its configured send-as aliases. Keep the client secret and refresh token private, and never commit `.env`. Set `APP_URL` to the address users can open so verification and password-reset links point to CampusFix. After changing environment values, run `php artisan config:clear`; if Docker loads these values from Compose, recreate the app container.
+
+New accounts receive a signed email verification link, forgot-password requests receive a password-reset link, and email/password changes use a six-digit code that expires after 10 minutes and allows five attempts. Resend and verification endpoints are rate limited. The migration grandfathers accounts that existed before verification was added; new public registrations must verify their address before accessing the reporting workspace. Google classifies `gmail.send` as a sensitive OAuth scope. If the OAuth consent screen is external and remains in Testing, Google refresh tokens expire after seven days; review Google's [Gmail API scopes](https://developers.google.com/workspace/gmail/api/auth/scopes) and [OAuth refresh-token rules](https://developers.google.com/identity/protocols/oauth2) before deployment.
+
 ## Scope
 
 - Student, guest, faculty, and staff account roles
 - Student and guest registration and sign-in
+- Gmail API email verification, password reset, and account-change verification
 - Facility concern reports with a title, category, building, location, description, and optional JPG, PNG, or WebP photo
 - Reporter report list, reference number, status tracking, and reviewer notes
 - Staff and faculty report search and status updates: Pending, In Progress, or Resolved

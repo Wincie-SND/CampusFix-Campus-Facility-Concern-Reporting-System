@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Throwable;
 
 class AuthController extends Controller
 {
@@ -21,6 +22,7 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
@@ -37,6 +39,10 @@ class AuthController extends Controller
         $request->session()->put('keep_signed_in', $remember);
         $request->session()->flash('tab_session_fresh', true);
 
+        if (! $request->user()->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
+
         return redirect()->intended(route('dashboard'));
     }
 
@@ -51,6 +57,7 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -65,12 +72,24 @@ class AuthController extends Controller
             'role' => $data['role'],
         ]);
 
+        try {
+            $user->sendEmailVerificationNotification();
+            $verificationSent = true;
+        } catch (Throwable $exception) {
+            report($exception);
+            $verificationSent = false;
+        }
+
         Auth::login($user);
         $request->session()->regenerate();
         $request->session()->put('keep_signed_in', false);
         $request->session()->flash('tab_session_fresh', true);
 
-        return redirect()->route('dashboard');
+        $redirect = redirect()->route('verification.notice');
+
+        return $verificationSent
+            ? $redirect->with('success', 'Account created. Check your email for a link to verify your address.')
+            : $redirect->withErrors(['email_delivery' => 'Your account was created, but we could not send the verification link right now. Please try again later.']);
     }
 
     public function logout(Request $request): RedirectResponse

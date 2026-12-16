@@ -3,7 +3,7 @@
 @section('title', 'Report a concern')
 
 @section('content')
-<main>
+<main class="cf-concern-create">
     <a href="{{ route('dashboard') }}" class="cf-back-link"><span aria-hidden="true">←</span> Back to overview</a>
     <header class="cf-page-heading">
         <div>

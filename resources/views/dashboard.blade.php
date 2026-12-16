@@ -3,7 +3,7 @@
 @section('title', 'Overview')
 
 @section('content')
-<main>
+<main class="cf-dashboard">
     <header class="cf-page-heading">
         <div>
             <p class="cf-eyebrow">Your campus, your voice</p>
@@ -57,7 +57,7 @@
                                 <td><a href="{{ route('concerns.show', $concern) }}"><div class="cf-row-title">{{ $concern->title ?: $concern->category }}</div><div class="cf-row-subtitle">{{ $concern->reference_code }} · {{ Str::limit($concern->description, 70) }}</div></a></td>
                                 <td><a href="{{ route('concerns.show', $concern) }}"><div class="cf-row-title">{{ $concern->building ?: $concern->location }}</div><div class="cf-row-subtitle">{{ $concern->location }}</div></a></td>
                                 <td>@include('partials.status-badge', ['concern' => $concern])</td>
-                                <td class="cf-queue-meta">{{ $concern->created_at->format('M j, Y') }}</td>
+                                <td class="cf-queue-meta"><time datetime="{{ $concern->created_at->toIso8601String() }}">{{ $concern->created_at->format('M j, Y · g:i A') }}</time></td>
                             </tr>
                         @endforeach
                     </tbody>

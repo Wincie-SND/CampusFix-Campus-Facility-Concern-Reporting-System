@@ -68,6 +68,9 @@ class PasswordResetController extends Controller
                 $user->forceFill([
                     'password' => $password,
                     'remember_token' => Str::random(60),
+                    'email_verified_at' => $user->role === 'faculty' && ! $user->hasVerifiedEmail()
+                        ? now()
+                        : $user->email_verified_at,
                 ])->save();
 
                 event(new PasswordReset($user));
@@ -75,6 +78,10 @@ class PasswordResetController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
+            if ($request->user()) {
+                return redirect()->route('dashboard')->with('success', 'The password has been set. Sign out before signing in with the updated faculty account.');
+            }
+
             return redirect()->route('login')->with('success', 'Your password has been reset. Sign in with your new password.');
         }
 

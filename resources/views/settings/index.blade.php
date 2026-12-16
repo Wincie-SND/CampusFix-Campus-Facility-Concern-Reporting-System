@@ -18,7 +18,7 @@
         $activeSection = 'profile';
     }
 @endphp
-<main>
+<main class="cf-account-settings">
     <header class="cf-page-heading">
         <div>
             <p class="cf-eyebrow">Account</p>

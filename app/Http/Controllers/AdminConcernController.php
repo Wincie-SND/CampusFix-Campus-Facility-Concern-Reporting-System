@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\FacilityConcern;
+use App\Notifications\ReportActivityNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -67,11 +68,27 @@ class AdminConcernController extends Controller
             'admin_note' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        $adminNote = trim((string) ($data['admin_note'] ?? '')) ?: null;
+        $statusChanged = $concern->status !== $data['status'];
+        $noteChanged = $concern->admin_note !== $adminNote;
+
         $concern->update([
             'status' => $data['status'],
-            'admin_note' => trim((string) ($data['admin_note'] ?? '')) ?: null,
+            'admin_note' => $adminNote,
             'reviewed_by' => $request->user()->id,
         ]);
+
+        if ($statusChanged || $noteChanged) {
+            $message = $statusChanged
+                ? 'Your report status changed to '.(FacilityConcern::STATUSES[$concern->status] ?? $concern->status).'.'
+                : 'A staff member added an update to your report.';
+
+            if ($adminNote) {
+                $message .= ' '.$adminNote;
+            }
+
+            $concern->user->notify(new ReportActivityNotification($concern, 'updated', $message));
+        }
 
         return redirect()->route('concerns.show', $concern)
             ->with('success', 'The report status has been updated.');

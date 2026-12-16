@@ -3,7 +3,7 @@
 @section('title', 'All reports')
 
 @section('content')
-<main>
+<main class="cf-all-reports">
     <header class="cf-page-heading">
         <div>
             <p class="cf-eyebrow">{{ $canReview ? 'Facility management' : 'Reporting workspace' }}</p>
@@ -45,7 +45,7 @@
             @else
                 <div class="cf-report-table-wrap">
                     <table class="cf-report-table cf-queue-table">
-                        <thead><tr><th>Concern</th><th>Building / location</th><th>Status</th></tr></thead>
+                        <thead><tr><th>Concern</th><th>Building / location</th><th>Status</th><th>Submitted</th></tr></thead>
                         <tbody>
                             @foreach($concerns as $concern)
                                 @php $rowUrl = route('concerns.show', ['concern' => $concern, 'from' => 'all-reports']); @endphp
@@ -53,6 +53,7 @@
                                     <td><a href="{{ $rowUrl }}"><div class="cf-row-title">{{ $concern->title ?: $concern->category }}</div><div class="cf-row-subtitle">{{ $concern->reference_code }}@if($canReview) · {{ $concern->user->name }}@endif</div></a></td>
                                     <td><a href="{{ $rowUrl }}"><div class="cf-row-title">{{ $concern->building ?: 'Campus' }}</div><div class="cf-row-subtitle">{{ $concern->location }}</div></a></td>
                                     <td><a href="{{ $rowUrl }}">@include('partials.status-badge', ['concern' => $concern])</a></td>
+                                    <td class="cf-report-timestamp"><time datetime="{{ $concern->created_at->toIso8601String() }}">{{ $concern->created_at->format('M j, Y · g:i A') }}</time></td>
                                 </tr>
                             @endforeach
                         </tbody>

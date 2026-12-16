@@ -3,7 +3,7 @@
 @section('title', $concern->reference_code)
 
 @section('content')
-<main>
+<main class="cf-concern-detail">
     @php
         $backToAllReports = auth()->user()->canReviewConcerns() || request()->query('from') === 'all-reports';
         $backUrl = auth()->user()->canReviewConcerns() ? route('admin.concerns.index') : ($backToAllReports ? route('all-reports') : route('my-reports'));

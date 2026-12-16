@@ -1,6 +1,6 @@
 # CampusFix
 
-CampusFix is a Laravel facility concern reporting system for students, guests, faculty, and university staff. Students and guests can submit and track their own reports; faculty can do that and review all reports; staff can review and update all reports.
+CampusFix is a Laravel facility concern reporting system for students, guests, faculty, and university staff. Students, guests, and faculty can submit and track reports and view all campus reports. Staff can review and update all reports.
 
 ## Run locally
 
@@ -15,29 +15,20 @@ Open <http://127.0.0.1:8000>. Tailwind CSS is prebuilt in `public/css/campusfix.
 ### Demo staff administrator
 
 - Email: `campusfixws@gmail.com`
-- Password: `CampusFix123!`
+- Password: `   `
 
 This account has the `staff` type and can review and update all reports.
 
 - Staff test account: `staff@campusfix.test` / `StaffFix123!`
-
-### Demo reporting accounts
-
-Students and guests can submit and track their own reports:
-
-- `student1@campusfix.test` / `StudentFix123!`
-- `student2@campusfix.test` / `StudentFix123!`
-- `student3@campusfix.test` / `StudentFix123!`
-- `guest@campusfix.test` / `GuestFix123!`
 
 ### Demo faculty account
 
 - Email: `eladnivek106@gmail.com`
 - Password: `FacultyFix123!`
 
-Faculty can submit and track their own reports, and also review and update all reports.
+Faculty can submit and track their own reports and view all campus reports. Only staff can update reports.
 
-Run `php artisan migrate --seed` to apply role updates and create the demo accounts. They are also included in the Laragon SQL import. Public registration is available for students and guests; faculty and staff accounts are provisioned by the university because they have report review privileges. The demo staff administrator password and email can be changed in `.env` before seeding a new database.
+Run `php artisan migrate --seed` to apply role updates and create the demo staff and faculty accounts. Student and guest accounts are no longer seeded; users can create those accounts through public registration. Staff can create faculty accounts from the Staff tools area; staff accounts are provisioned by the university. The demo staff administrator password and email can be changed in `.env` before seeding a new database.
 
 ## Laragon MySQL database
 

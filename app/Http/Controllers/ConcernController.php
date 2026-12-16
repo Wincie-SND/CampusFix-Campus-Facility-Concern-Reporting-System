@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\FacilityConcern;
+use App\Models\User;
+use App\Notifications\ReportActivityNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -48,6 +51,13 @@ class ConcernController extends Controller
         $concern->update([
             'reference_code' => 'CF-'.now()->format('Y').'-'.str_pad((string) $concern->id, 6, '0', STR_PAD_LEFT),
         ]);
+
+        $staffAccounts = User::query()->whereIn('role', ['staff', 'admin'])->get();
+        Notification::send($staffAccounts, new ReportActivityNotification(
+            $concern,
+            'submitted',
+            'A new concern was submitted for '.($concern->building ?: 'Campus').'.',
+        ));
 
         return redirect()->route('concerns.show', $concern)
             ->with('success', 'Your facility concern has been submitted. Keep the reference number for follow-up.');

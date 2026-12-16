@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Notifications\VerifyEmailNotification;
+use App\Notifications\FacultyAccountSetupNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
@@ -23,6 +24,17 @@ class User extends Authenticatable implements MustVerifyEmailContract
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmailNotification);
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        if ($this->role === 'faculty' && ! $this->hasVerifiedEmail()) {
+            $this->notify(new FacultyAccountSetupNotification($token));
+
+            return;
+        }
+
+        parent::sendPasswordResetNotification($token);
     }
 
     /**

@@ -1,7 +1,7 @@
 -- CampusFix schema for InfinityFree / phpMyAdmin.
 -- Select the empty InfinityFree database in phpMyAdmin, then import this file.
 -- This script does not create/select a database and does not add demo accounts.
--- Schema snapshot matches the project's migrations as of 2026-12-15.
+-- Schema snapshot matches the project's migrations as of 2026-12-16.
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
@@ -26,6 +26,19 @@ CREATE TABLE IF NOT EXISTS `users` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `users_email_unique` (`email`),
   KEY `users_role_index` (`role`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `notifications` (
+  `id` char(36) NOT NULL,
+  `type` varchar(255) NOT NULL,
+  `notifiable_type` varchar(255) NOT NULL,
+  `notifiable_id` bigint unsigned NOT NULL,
+  `data` text NOT NULL,
+  `read_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `notifications_notifiable_type_notifiable_id_index` (`notifiable_type`, `notifiable_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `password_reset_tokens` (
@@ -135,6 +148,7 @@ INSERT IGNORE INTO `migrations` (`migration`, `batch`) VALUES
   ('2026_11_23_000001_create_facility_concerns_table', 1),
   ('2026_11_24_000001_normalize_admin_users_to_staff_role', 2),
   ('2026_11_24_000002_add_title_and_building_to_facility_concerns_table', 2),
-  ('2026_12_15_000001_grandfather_existing_verified_accounts', 3);
+  ('2026_12_15_000001_grandfather_existing_verified_accounts', 3),
+  ('2026_12_16_000001_create_notifications_table', 4);
 
 SET FOREIGN_KEY_CHECKS = 1;

@@ -3,7 +3,7 @@
 @section('title', 'My reports')
 
 @section('content')
-<main>
+<main class="cf-my-reports">
     <header class="cf-page-heading">
         <div>
             <p class="cf-eyebrow">Reporting workspace</p>
@@ -44,7 +44,7 @@
             @else
                 <div class="cf-report-table-wrap">
                     <table class="cf-report-table cf-queue-table">
-                        <thead><tr><th>Concern</th><th>Building / location</th><th>Status</th></tr></thead>
+                        <thead><tr><th>Concern</th><th>Building / location</th><th>Status</th><th>Submitted</th></tr></thead>
                         <tbody>
                             @foreach($concerns as $concern)
                                 @php $rowUrl = route('my-reports', array_merge(request()->query(), ['selected' => $concern->id])); @endphp
@@ -52,6 +52,7 @@
                                     <td><a href="{{ $rowUrl }}"><div class="cf-row-title">{{ $concern->title ?: $concern->category }}</div><div class="cf-row-subtitle">{{ $concern->reference_code }} · {{ $concern->category }}</div></a></td>
                                     <td><a href="{{ $rowUrl }}"><div class="cf-row-title">{{ $concern->building ?: 'Campus' }}</div><div class="cf-row-subtitle">{{ $concern->location }}</div></a></td>
                                     <td>@include('partials.status-badge', ['concern' => $concern])</td>
+                                    <td class="cf-report-timestamp"><time datetime="{{ $concern->created_at->toIso8601String() }}">{{ $concern->created_at->format('M j, Y · g:i A') }}</time></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -68,7 +69,7 @@
                 <div class="cf-detail-head">
                     <div class="cf-detail-ref">{{ $selectedConcern->reference_code }}</div>
                     <h2 class="cf-detail-title">{{ $selectedConcern->title ?: $selectedConcern->category }}</h2>
-                    <p class="cf-detail-category">{{ $selectedConcern->category }} · {{ $selectedConcern->created_at->format('M j, Y') }}</p>
+                    <p class="cf-detail-category">{{ $selectedConcern->category }} · {{ $selectedConcern->created_at->format('M j, Y · g:i A') }}</p>
                     <div class="cf-detail-status">@include('partials.status-badge', ['concern' => $selectedConcern])</div>
                 </div>
                 <div class="cf-detail-body cf-my-report-body">

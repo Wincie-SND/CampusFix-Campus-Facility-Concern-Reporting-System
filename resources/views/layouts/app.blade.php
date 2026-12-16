@@ -60,7 +60,7 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>@yield('title', 'CampusFix') · CampusFix</title>
     <link rel="stylesheet" href="{{ asset('css/campusfix.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/campusfix-ui.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/campusfix-ui.css') }}?v={{ filemtime(public_path('css/campusfix-ui.css')) }}">
     <style>
         :root { color-scheme: light; }
         body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -71,14 +71,89 @@
     @hasSection('standalone')
         @yield('standalone')
     @elseif(auth()->check())
+        @php
+            $portalTitle = auth()->user()->isStaff()
+                ? 'CampusFix administration'
+                : (auth()->user()->role === 'faculty' ? 'Faculty portal' : 'Student portal');
+        @endphp
         <div class="cf-app-shell">
             <aside class="cf-sidebar">
+                <div class="cf-sidebar-header">
                 <a href="{{ route('home') }}" class="cf-brand" aria-label="CampusFix home">
                     <span class="cf-brand-mark" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20V8.5L12 4l8.5 4.5V20M7.5 20v-6h9v6M8 9.5h.01M16 9.5h.01" /></svg>
                     </span>
                     <span class="cf-brand-copy"><span class="cf-brand-name">CampusFix</span><span class="cf-brand-tagline">Campus care, connected</span></span>
                 </a>
+                <header class="cf-topbar">
+                    <div>
+                        <div class="cf-topbar-label">{{ $portalTitle }}</div>
+                        <div class="cf-topbar-subtitle">Campus facility concern reporting</div>
+                    </div>
+                    <div class="cf-topbar-account">
+                        <span class="cf-role-pill">{{ auth()->user()->role }}</span>
+                        @if(auth()->user()->hasVerifiedEmail())
+                            @php
+                                $topbarNotifications = auth()->user()->notifications()->latest()->limit(3)->get();
+                                $unreadNotificationCount = auth()->user()->unreadNotifications()->count();
+                            @endphp
+                            <details class="cf-notification-menu">
+                                <summary class="cf-notification-trigger" aria-label="Notifications, {{ $unreadNotificationCount }} unread">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+                                    @if($unreadNotificationCount > 0)<span class="cf-notification-count">{{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}</span>@endif
+                                </summary>
+                                <div class="cf-notification-dropdown">
+                                    <div class="cf-notification-dropdown-head">
+                                        <strong>Notifications</strong>
+                                        <span>{{ $unreadNotificationCount }} unread</span>
+                                    </div>
+                                    <div class="cf-notification-list">
+                                        @forelse($topbarNotifications as $notification)
+                                            <form action="{{ route('notifications.open', $notification) }}" method="POST">
+                                                @csrf
+                                                <button class="cf-notification-item{{ $notification->read_at ? '' : ' is-unread' }}" type="submit">
+                                                    <span class="cf-notification-dot" aria-hidden="true"></span>
+                                                    <span class="cf-notification-item-copy">
+                                                        <strong>{{ $notification->data['heading'] ?? 'Report update' }}</strong>
+                                                        <span>{{ $notification->data['message'] ?? 'There is an update to a campus report.' }}</span>
+                                                        <small>{{ $notification->data['reference_code'] ?? 'CampusFix report' }} · {{ $notification->data['building'] ?? 'Campus' }} · {{ $notification->data['status_label'] ?? 'Pending' }}</small>
+                                                        <time datetime="{{ $notification->created_at->toIso8601String() }}">{{ $notification->created_at->format('M j, g:i A') }}</time>
+                                                    </span>
+                                                </button>
+                                            </form>
+                                        @empty
+                                            <p class="cf-notification-empty">No notifications yet.</p>
+                                        @endforelse
+                                    </div>
+                                    <div class="cf-notification-dropdown-footer">
+                                        <a class="cf-button cf-button-primary" href="{{ route('notifications.index') }}">See all notifications</a>
+                                    </div>
+                                </div>
+                            </details>
+                        @endif
+                        <span class="cf-avatar cf-desktop-avatar" aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span>
+                        <details class="cf-profile-menu">
+                            <summary class="cf-avatar cf-profile-trigger" aria-label="Open profile menu for {{ auth()->user()->name }}">
+                                {{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}
+                            </summary>
+                            <div class="cf-profile-dropdown">
+                                <a class="cf-profile-menu-item" href="{{ route('settings.index') }}">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg>
+                                    Settings
+                                </a>
+                                <form action="{{ route('logout') }}" method="POST" data-cf-logout-form>
+                                    @csrf
+                                    <button class="cf-profile-menu-item" type="submit">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M8 12h10"/></svg>
+                                        Sign out
+                                    </button>
+                                </form>
+                            </div>
+                        </details>
+                        <span class="cf-account-copy"><span class="cf-account-name">{{ auth()->user()->name }}</span><span class="cf-account-type">CampusFix account</span></span>
+                    </div>
+                </header>
+                </div>
 
                 <div class="cf-sidebar-body">
                     @if(auth()->user()->canSubmitConcerns())
@@ -112,6 +187,18 @@
                             </nav>
                         </section>
                     @endif
+
+                    @if(auth()->user()->isStaff())
+                        <section class="cf-nav-section">
+                            <p class="cf-nav-label">Staff tools</p>
+                            <nav class="cf-nav" aria-label="Staff tools">
+                                <a href="{{ route('admin.faculty.index') }}" @class(['cf-nav-link', 'is-active' => request()->routeIs('admin.faculty.*')]) @if(request()->routeIs('admin.faculty.*')) aria-current="page" @endif>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20v-1.5A5.5 5.5 0 0 1 9 13h1M17 11v8M13 15h8"/></svg>
+                                    Faculty accounts
+                                </a>
+                            </nav>
+                        </section>
+                    @endif
                 </div>
 
                 <div class="cf-sidebar-spacer"></div>
@@ -134,18 +221,6 @@
             </aside>
 
             <div class="cf-main-shell">
-                <header class="cf-topbar">
-                    <div>
-                        <div class="cf-topbar-label">{{ auth()->user()->isStaff() ? 'CampusFix administration' : (auth()->user()->role === 'faculty' ? 'Faculty portal' : 'Student portal') }}</div>
-                        <div class="cf-topbar-subtitle">Campus facility concern reporting</div>
-                    </div>
-                    <div class="cf-topbar-account">
-                        <span class="cf-role-pill">{{ auth()->user()->role }}</span>
-                        <span class="cf-avatar" aria-hidden="true">{{ Str::upper(Str::substr(auth()->user()->name, 0, 1)) }}</span>
-                        <span class="cf-account-copy"><span class="cf-account-name">{{ auth()->user()->name }}</span><span class="cf-account-type">CampusFix account</span></span>
-                    </div>
-                </header>
-
                 @if(session('success'))
                     <div class="cf-flash" role="status">{{ session('success') }}</div>
                 @endif

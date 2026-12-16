@@ -28,6 +28,19 @@ CREATE TABLE IF NOT EXISTS users (
   KEY users_role_index (role)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS notifications (
+  id char(36) NOT NULL,
+  type varchar(255) NOT NULL,
+  notifiable_type varchar(255) NOT NULL,
+  notifiable_id bigint unsigned NOT NULL,
+  data text NOT NULL,
+  read_at timestamp NULL DEFAULT NULL,
+  created_at timestamp NULL DEFAULT NULL,
+  updated_at timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY notifications_notifiable_type_notifiable_id_index (notifiable_type, notifiable_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
   email varchar(255) NOT NULL,
   token varchar(255) NOT NULL,
@@ -96,15 +109,18 @@ INSERT IGNORE INTO migrations (migration, batch) VALUES
   ('0001_01_01_000000_create_users_table', 1),
   ('2026_11_23_000001_create_facility_concerns_table', 1),
   ('2026_11_24_000001_normalize_admin_users_to_staff_role', 2),
-  ('2026_11_24_000002_add_title_and_building_to_facility_concerns_table', 2);
+  ('2026_11_24_000002_add_title_and_building_to_facility_concerns_table', 2),
+  ('2026_12_16_000001_create_notifications_table', 3);
 
 UPDATE users SET role = 'staff' WHERE role = 'admin';
+DELETE FROM users WHERE email IN (
+  'student1@campusfix.test',
+  'student2@campusfix.test',
+  'student3@campusfix.test',
+  'guest@campusfix.test'
+);
 
 INSERT IGNORE INTO users (name, email, role, password, created_at, updated_at) VALUES
   ('CampusFix Administrator', 'campusfixws@gmail.com', 'staff', '$2y$12$2fzjLQQ/E/pgfBW33wSZ8OqsXejF/q1GJzmG/QuyX/S/cUY9pkfeS', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  ('CampusFix Student One', 'student1@campusfix.test', 'student', '$2y$12$sba9/Z2BmKWmHmIr32yfj.hgCBlDuO4IU8EoscvKYy5BBQqebw4YW', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  ('CampusFix Student Two', 'student2@campusfix.test', 'student', '$2y$12$sba9/Z2BmKWmHmIr32yfj.hgCBlDuO4IU8EoscvKYy5BBQqebw4YW', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  ('CampusFix Student Three', 'student3@campusfix.test', 'student', '$2y$12$sba9/Z2BmKWmHmIr32yfj.hgCBlDuO4IU8EoscvKYy5BBQqebw4YW', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  ('CampusFix Guest', 'guest@campusfix.test', 'guest', '$2y$12$0MIC9D..tHLiDI.9JqbFIOJBo7Pkm.ifEkQQqEGkn1C9xjj4.mV16', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   ('CampusFix Faculty', 'eladnivek106@gmail.com', 'faculty', '$2y$12$x6jZS2Vw9ZGEljV3sxfite80/bwZBjQ2p8OQMyIPRfMmN3rQbaj4e', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   ('CampusFix Staff', 'staff@campusfix.test', 'staff', '$2y$12$XMkJM12.g2PIFoiIpN8B.OC5DxV3CptSWUM8xpl4pd9nKXRvgW.n6', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);

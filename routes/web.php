@@ -38,11 +38,13 @@ Route::middleware('history-page-cache')->group(function (): void {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware(['history-page-cache', 'auth'])->name('logout');
 
+Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->whereNumber('id')
+    ->middleware(['history-page-cache', 'signed', 'throttle:6,1'])
+    ->name('verification.verify');
+
 Route::middleware(['history-page-cache', 'auth'])->group(function (): void {
     Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
-    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
-        ->middleware(['signed', 'throttle:6,1'])
-        ->name('verification.verify');
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
         ->middleware('throttle:6,1')
         ->name('verification.send');

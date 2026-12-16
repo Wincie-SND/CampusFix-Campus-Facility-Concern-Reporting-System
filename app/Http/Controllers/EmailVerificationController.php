@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,13 +19,23 @@ class EmailVerificationController extends Controller
         return view('auth.verify-email');
     }
 
-    public function verify(EmailVerificationRequest $request): RedirectResponse
+    public function verify(Request $request, string $id, string $hash): RedirectResponse|View
     {
-        if (! $request->user()->hasVerifiedEmail()) {
-            $request->fulfill();
+        $user = User::query()->findOrFail($id);
+
+        abort_unless(hash_equals(sha1($user->getEmailForVerification()), $hash), 403);
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
         }
 
-        return redirect()->intended(route('dashboard'))->with('success', 'Your email address has been verified.');
+        if ($request->user()?->is($user)) {
+            return redirect()->route('dashboard')->with('success', 'Your email address has been verified.');
+        }
+
+        return view('auth.email-verified', [
+            'email' => $user->getEmailForVerification(),
+        ]);
     }
 
     public function resend(Request $request): RedirectResponse

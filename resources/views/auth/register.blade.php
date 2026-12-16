@@ -45,12 +45,18 @@
             <div class="cf-form-grid">
                 <div class="cf-field">
                     <label for="password" class="cf-label">Password</label>
-                    <input class="cf-control" id="password" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+                    <div class="cf-password-input-wrap">
+                        <input class="cf-control" id="password" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+                        @include('partials.password-toggle', ['inputId' => 'password'])
+                    </div>
                     @error('password')<p class="cf-help">{{ $message }}</p>@enderror
                 </div>
                 <div class="cf-field">
                     <label for="password_confirmation" class="cf-label">Confirm password</label>
-                    <input class="cf-control" id="password_confirmation" name="password_confirmation" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter password">
+                    <div class="cf-password-input-wrap">
+                        <input class="cf-control" id="password_confirmation" name="password_confirmation" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter password">
+                        @include('partials.password-toggle', ['inputId' => 'password_confirmation'])
+                    </div>
                 </div>
             </div>
             <p class="cf-help">We’ll send a verification link to your email. Faculty and staff accounts are provisioned by the university.</p>

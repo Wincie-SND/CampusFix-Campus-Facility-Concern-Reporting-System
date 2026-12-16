@@ -85,8 +85,12 @@
             </section>
             <section class="cf-advice-card cf-advice-card-white">
                 <h2 class="cf-advice-title">What happens next?</h2>
-                <ol class="cf-steps"><li>Your report is saved as Pending.</li><li>Campus staff review the concern.</li><li>Check My reports for status changes.</li></ol>
-                <p class="cf-help" style="margin-top: 12px">You can view your report after submitting.</p>
+                <ol class="cf-steps">
+                    <li><span class="cf-step-number">01</span><span>Your report is saved with <strong>Pending</strong> status.</span></li>
+                    <li><span class="cf-step-number">02</span><span>Campus staff review the concern.</span></li>
+                    <li><span class="cf-step-number">03</span><span>Check <strong>My reports</strong> for status changes.</span></li>
+                </ol>
+                <p class="cf-steps-note">After submitting, you can return to your report and follow its progress.</p>
             </section>
         </aside>
     </div>

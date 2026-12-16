@@ -32,7 +32,10 @@
                 </div>
                 <div class="cf-field">
                     <label for="password" class="cf-label">Password</label>
-                    <input class="cf-control" id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+                    <div class="cf-password-input-wrap">
+                        <input class="cf-control" id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+                        @include('partials.password-toggle', ['inputId' => 'password'])
+                    </div>
                     @error('password')<p class="cf-help">{{ $message }}</p>@enderror
                 </div>
                 <div class="cf-login-auth-options">

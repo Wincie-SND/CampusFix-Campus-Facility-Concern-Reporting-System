@@ -3,6 +3,21 @@
 @section('title', 'Settings')
 
 @section('content')
+@php
+    $activeSection = request()->query('section', 'profile');
+
+    if ($errors->has('name')) {
+        $activeSection = 'profile';
+    } elseif ($errors->has('email') || $errors->has('current_password_email') || $errors->has('email_verification_code')) {
+        $activeSection = 'account';
+    } elseif ($errors->has('current_password') || $errors->has('password') || $errors->has('password_verification_code')) {
+        $activeSection = 'security';
+    }
+
+    if (! in_array($activeSection, ['profile', 'account', 'security'], true)) {
+        $activeSection = 'profile';
+    }
+@endphp
 <main>
     <header class="cf-page-heading">
         <div>
@@ -16,7 +31,18 @@
         <div class="cf-form-errors" role="alert">{{ $errors->first('email_delivery') }}</div>
     @endif
 
-    <div class="cf-settings-grid">
+    <div class="cf-settings-layout">
+        <nav class="cf-settings-nav" aria-label="Settings categories">
+            <p class="cf-settings-nav-heading">Categories</p>
+            <div class="cf-settings-nav-items">
+                <a class="cf-settings-nav-link{{ $activeSection === 'profile' ? ' is-active' : '' }}" href="{{ route('settings.index', ['section' => 'profile']) }}" @if($activeSection === 'profile') aria-current="page" @endif>Edit profile</a>
+                <a class="cf-settings-nav-link{{ $activeSection === 'account' ? ' is-active' : '' }}" href="{{ route('settings.index', ['section' => 'account']) }}" @if($activeSection === 'account') aria-current="page" @endif>Account settings</a>
+                <a class="cf-settings-nav-link{{ $activeSection === 'security' ? ' is-active' : '' }}" href="{{ route('settings.index', ['section' => 'security']) }}" @if($activeSection === 'security') aria-current="page" @endif>Security</a>
+            </div>
+        </nav>
+
+        <div class="cf-settings-content">
+        @if($activeSection === 'profile')
         <section class="cf-panel cf-settings-panel">
             <div class="cf-form-heading">
                 <p class="cf-eyebrow">Profile</p>
@@ -37,7 +63,9 @@
                 </div>
             </form>
         </section>
+        @endif
 
+        @if($activeSection === 'account')
         <section class="cf-panel cf-settings-panel">
             <div class="cf-form-heading">
                 <p class="cf-eyebrow">Email address</p>
@@ -55,12 +83,15 @@
                     </div>
                     <div class="cf-field">
                         <label for="current_password_email" class="cf-label">Current password</label>
-                        <input class="cf-control" id="current_password_email" name="current_password_email" type="password" autocomplete="current-password" required>
+                        <div class="cf-password-input-wrap">
+                            <input class="cf-control" id="current_password_email" name="current_password_email" type="password" autocomplete="current-password" required>
+                            @include('partials.password-toggle', ['inputId' => 'current_password_email'])
+                        </div>
                         @error('current_password_email')<p class="cf-help cf-settings-error">{{ $message }}</p>@enderror
                     </div>
                 </div>
                 <div class="cf-form-actions">
-                    <button class="cf-button cf-button-outline" type="submit">Send verification code</button>
+                    <button class="cf-button cf-button-primary" type="submit">Send verification code</button>
                 </div>
             </form>
 
@@ -84,7 +115,9 @@
                 </div>
             @endif
         </section>
+        @endif
 
+        @if($activeSection === 'security')
         <section class="cf-panel cf-settings-panel">
             <div class="cf-form-heading">
                 <p class="cf-eyebrow">Security</p>
@@ -96,11 +129,14 @@
                 @csrf
                 <div class="cf-field">
                     <label for="current_password" class="cf-label">Current password</label>
-                    <input class="cf-control" id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+                    <div class="cf-password-input-wrap">
+                        <input class="cf-control" id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+                        @include('partials.password-toggle', ['inputId' => 'current_password'])
+                    </div>
                     @error('current_password')<p class="cf-help cf-settings-error">{{ $message }}</p>@enderror
                 </div>
                 <div class="cf-form-actions">
-                    <button class="cf-button cf-button-outline" type="submit">Send verification code</button>
+                    <button class="cf-button cf-button-primary" type="submit">Send verification code</button>
                 </div>
             </form>
 
@@ -122,12 +158,18 @@
                             </div>
                             <div class="cf-field">
                                 <label for="password" class="cf-label">New password</label>
-                                <input class="cf-control" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+                                <div class="cf-password-input-wrap">
+                                    <input class="cf-control" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+                                    @include('partials.password-toggle', ['inputId' => 'password'])
+                                </div>
                                 @error('password')<p class="cf-help cf-settings-error">{{ $message }}</p>@enderror
                             </div>
                             <div class="cf-field">
                                 <label for="password_confirmation" class="cf-label">Confirm new password</label>
-                                <input class="cf-control" id="password_confirmation" name="password_confirmation" type="password" minlength="8" autocomplete="new-password" required>
+                                <div class="cf-password-input-wrap">
+                                    <input class="cf-control" id="password_confirmation" name="password_confirmation" type="password" minlength="8" autocomplete="new-password" required>
+                                    @include('partials.password-toggle', ['inputId' => 'password_confirmation'])
+                                </div>
                             </div>
                         </div>
                         <div class="cf-form-actions">
@@ -137,6 +179,8 @@
                 </div>
             @endif
         </section>
+        @endif
+        </div>
     </div>
 </main>
 @endsection

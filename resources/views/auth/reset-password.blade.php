@@ -23,12 +23,18 @@
             </div>
             <div class="cf-field">
                 <label for="password" class="cf-label">New password</label>
-                <input class="cf-control" id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+                <div class="cf-password-input-wrap">
+                    <input class="cf-control" id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+                    @include('partials.password-toggle', ['inputId' => 'password'])
+                </div>
                 @error('password')<p class="cf-help">{{ $message }}</p>@enderror
             </div>
             <div class="cf-field">
                 <label for="password_confirmation" class="cf-label">Confirm new password</label>
-                <input class="cf-control" id="password_confirmation" name="password_confirmation" type="password" minlength="8" required autocomplete="new-password">
+                <div class="cf-password-input-wrap">
+                    <input class="cf-control" id="password_confirmation" name="password_confirmation" type="password" minlength="8" required autocomplete="new-password">
+                    @include('partials.password-toggle', ['inputId' => 'password_confirmation'])
+                </div>
             </div>
             <button class="cf-button cf-button-primary" type="submit">Reset password</button>
         </form>

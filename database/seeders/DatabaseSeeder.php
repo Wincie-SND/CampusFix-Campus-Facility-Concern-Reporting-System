@@ -10,7 +10,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => env('CAMPUSFIX_ADMIN_EMAIL', 'admin@campusfix.test')],
+            ['email' => env('CAMPUSFIX_ADMIN_EMAIL', 'campusfixws@gmail.com')],
             [
                 'name' => 'CampusFix Administrator',
                 'password' => env('CAMPUSFIX_ADMIN_PASSWORD', 'CampusFix123!'),
@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'CampusFix Student Two', 'email' => 'student2@campusfix.test'],
             ['name' => 'CampusFix Student Three', 'email' => 'student3@campusfix.test'],
             ['name' => 'CampusFix Guest', 'email' => 'guest@campusfix.test', 'role' => 'guest', 'password' => 'GuestFix123!'],
-            ['name' => 'CampusFix Faculty', 'email' => 'faculty@campusfix.test', 'role' => 'faculty', 'password' => 'FacultyFix123!'],
+            ['name' => 'CampusFix Faculty', 'email' => 'eladnivek106@gmail.com', 'role' => 'faculty', 'password' => 'FacultyFix123!'],
             ['name' => 'CampusFix Staff', 'email' => 'staff@campusfix.test', 'role' => 'staff', 'password' => 'StaffFix123!'],
         ];
 

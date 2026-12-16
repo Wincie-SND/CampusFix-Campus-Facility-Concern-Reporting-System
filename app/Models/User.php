@@ -45,7 +45,7 @@ class User extends Authenticatable implements MustVerifyEmailContract
 
     public function canReviewConcerns(): bool
     {
-        return in_array($this->role, ['staff', 'faculty', 'admin'], true);
+        return in_array($this->role, ['staff', 'admin'], true);
     }
 
     public function canSubmitConcerns(): bool

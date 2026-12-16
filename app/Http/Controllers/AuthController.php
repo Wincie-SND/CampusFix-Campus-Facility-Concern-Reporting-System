@@ -36,8 +36,6 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
-        $request->session()->put('keep_signed_in', $remember);
-        $request->session()->flash('tab_session_fresh', true);
 
         if (! $request->user()->hasVerifiedEmail()) {
             return redirect()->route('verification.notice');
@@ -82,8 +80,6 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
-        $request->session()->put('keep_signed_in', false);
-        $request->session()->flash('tab_session_fresh', true);
 
         $redirect = redirect()->route('verification.notice');
 

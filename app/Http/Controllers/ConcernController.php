@@ -55,7 +55,7 @@ class ConcernController extends Controller
 
     public function show(Request $request, FacilityConcern $concern): View
     {
-        abort_unless($request->user()->canReviewConcerns() || $concern->user_id === $request->user()->id, 403);
+        abort_unless($request->user()->canSubmitConcerns(), 403);
 
         return view('concerns.show', [
             'concern' => $concern->load(['user', 'reviewer']),
@@ -65,7 +65,7 @@ class ConcernController extends Controller
 
     public function photo(Request $request, FacilityConcern $concern): BinaryFileResponse
     {
-        abort_unless($request->user()->canReviewConcerns() || $concern->user_id === $request->user()->id, 403);
+        abort_unless($request->user()->canSubmitConcerns(), 403);
         abort_unless($concern->photo_path, 404);
 
         $path = Storage::disk('local')->path($concern->photo_path);

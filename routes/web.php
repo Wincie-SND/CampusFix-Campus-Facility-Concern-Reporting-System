@@ -10,9 +10,13 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('home'))->name('home');
+Route::get('/', function () {
+    return auth()->check()
+        ? redirect()->route('dashboard')
+        : view('home');
+})->middleware('history-page-cache')->name('home');
 
-Route::middleware('guest')->group(function (): void {
+Route::middleware(['history-page-cache', 'guest'])->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:8,1')->name('login.store');
     Route::get('/forgot-password', [PasswordResetController::class, 'create'])->name('password.request');
@@ -23,9 +27,9 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
 });
 
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware(['history-page-cache', 'auth'])->name('logout');
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['history-page-cache', 'auth'])->group(function (): void {
     Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
         ->middleware(['signed', 'throttle:6,1'])
@@ -43,6 +47,7 @@ Route::middleware('auth')->group(function (): void {
         Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:5,10')->name('settings.password.update');
 
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/all-reports', [AdminConcernController::class, 'index'])->name('all-reports');
         Route::get('/my-reports', [MyConcernController::class, 'index'])->name('my-reports');
         Route::get('/concerns/create', [ConcernController::class, 'create'])->name('concerns.create');
         Route::post('/concerns', [ConcernController::class, 'store'])->middleware('throttle:10,1')->name('concerns.store');

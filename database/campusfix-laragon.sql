@@ -101,10 +101,10 @@ INSERT IGNORE INTO migrations (migration, batch) VALUES
 UPDATE users SET role = 'staff' WHERE role = 'admin';
 
 INSERT IGNORE INTO users (name, email, role, password, created_at, updated_at) VALUES
-  ('CampusFix Administrator', 'admin@campusfix.test', 'staff', '$2y$12$2fzjLQQ/E/pgfBW33wSZ8OqsXejF/q1GJzmG/QuyX/S/cUY9pkfeS', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  ('CampusFix Administrator', 'campusfixws@gmail.com', 'staff', '$2y$12$2fzjLQQ/E/pgfBW33wSZ8OqsXejF/q1GJzmG/QuyX/S/cUY9pkfeS', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   ('CampusFix Student One', 'student1@campusfix.test', 'student', '$2y$12$sba9/Z2BmKWmHmIr32yfj.hgCBlDuO4IU8EoscvKYy5BBQqebw4YW', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   ('CampusFix Student Two', 'student2@campusfix.test', 'student', '$2y$12$sba9/Z2BmKWmHmIr32yfj.hgCBlDuO4IU8EoscvKYy5BBQqebw4YW', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   ('CampusFix Student Three', 'student3@campusfix.test', 'student', '$2y$12$sba9/Z2BmKWmHmIr32yfj.hgCBlDuO4IU8EoscvKYy5BBQqebw4YW', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   ('CampusFix Guest', 'guest@campusfix.test', 'guest', '$2y$12$0MIC9D..tHLiDI.9JqbFIOJBo7Pkm.ifEkQQqEGkn1C9xjj4.mV16', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  ('CampusFix Faculty', 'faculty@campusfix.test', 'faculty', '$2y$12$x6jZS2Vw9ZGEljV3sxfite80/bwZBjQ2p8OQMyIPRfMmN3rQbaj4e', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  ('CampusFix Faculty', 'eladnivek106@gmail.com', 'faculty', '$2y$12$x6jZS2Vw9ZGEljV3sxfite80/bwZBjQ2p8OQMyIPRfMmN3rQbaj4e', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
   ('CampusFix Staff', 'staff@campusfix.test', 'staff', '$2y$12$XMkJM12.g2PIFoiIpN8B.OC5DxV3CptSWUM8xpl4pd9nKXRvgW.n6', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
